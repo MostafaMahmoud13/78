@@ -1,0 +1,398 @@
+/* ════════════════════════════════════════════════════════════════
+   category.css — Princess AI Menu
+   Shared styles for all 15 category pages.
+   Additions marked ── NEW ──  Everything else is original.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── BASE PAGE ───────────────────────────────────────────────── */
+.cat-page {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg, #0a0a0a);
+  transition: background 0.75s ease;
+}
+
+/* ── VIDEO / MEDIA WRAP ──────────────────────────────────────── */
+.cat-video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ── ── NEW: cross-fade background layers ── ── ── ── ── ── ── */
+.cm-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  will-change: opacity;
+  /* CSS fallback transition — used when GSAP is absent */
+  transition: opacity 0.85s ease;
+}
+
+/* ── ── NEW: placeholder gradient (shown when item.image is "") */
+.cm-placeholder {
+  position: absolute;
+  inset: 0;
+  opacity: 0;                             /* hidden by default */
+  transition: opacity 0.75s ease, background 0.75s ease;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1208 100%);
+}
+
+/* Animated shimmer inside the placeholder */
+.cm-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 55% 55%,
+    rgba(201, 168, 76, 0.10) 0%,
+    transparent 65%
+  );
+  animation: cmPlaceholderPulse 4s ease-in-out infinite;
+}
+
+@keyframes cmPlaceholderPulse {
+  0%, 100% { opacity: 0.6; transform: scale(1);    }
+  50%       { opacity: 1;   transform: scale(1.18); }
+}
+
+/* ── ── NEW: ambient glow orb (colour-shifts per item) ── ── ── */
+.cm-glow {
+  position: absolute;
+  inset: -20%;           /* oversized so it bleeds beyond edges */
+  pointer-events: none;
+  opacity: 1;
+  filter: blur(60px);
+  transition: background 0.9s ease, opacity 0.5s ease;
+  background: radial-gradient(
+    circle at 55% 55%,
+    rgba(201, 168, 76, 0.30) 0%,
+    transparent 70%
+  );
+  animation: cmGlowBreath 5s ease-in-out infinite;
+}
+
+@keyframes cmGlowBreath {
+  0%, 100% { transform: scale(1);    opacity: 0.85; }
+  50%       { transform: scale(1.12); opacity: 1;    }
+}
+
+/* ── ── NEW: cinematic scrim over media layers ── ── ── ── ── ─ */
+.cm-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Left-heavy: food list on left side remains readable */
+  background:
+    linear-gradient(
+      to right,
+      rgba(9, 9, 9, 0.90) 0%,
+      rgba(9, 9, 9, 0.50) 42%,
+      rgba(9, 9, 9, 0.20) 70%,
+      rgba(9, 9, 9, 0.35) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(9, 9, 9, 0.80) 0%,
+      transparent         45%
+    );
+}
+
+/* ── LEGACY VIDEO ELEMENTS ───────────────────────────────────── */
+.cat-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.cat-video.active { opacity: 0.7; }
+
+/* ── LEGACY VIDEO OVERLAY ────────────────────────────────────── */
+/* Keep existing overlay — stacks on top of cm-scrim if present */
+.cat-video-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(9,9,9,0.88) 0%, rgba(9,9,9,0.35) 100%),
+    linear-gradient(to top,   rgba(9,9,9,0.60) 0%, transparent        50%);
+  transition: background 0.75s ease;
+  /* Hidden when cm-scrim is present (both can coexist harmlessly) */
+  display: none;
+}
+
+/* Show legacy overlay only when cm-scrim is absent */
+.cat-video-wrap:not(:has(.cm-scrim)) + .cat-video-overlay {
+  display: block;
+}
+
+/* ── PLACEHOLDER (legacy — kept, now hidden behind cm layers) ── */
+.cat-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.75s ease;
+  /* sits behind the new cm-bg-layers */
+  z-index: 0;
+}
+
+.cat-placeholder-visual {
+  width: 100%;
+  height: 100%;
+  background: var(--theme-gradient, linear-gradient(135deg, #090909, #1a1208));
+  transition: background 0.75s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-glow {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    var(--theme-accent-glow, rgba(201,168,76,0.20)) 0%,
+    transparent 70%
+  );
+  filter: blur(40px);
+  animation: themeGlowPulse 3s ease-in-out infinite;
+}
+
+@keyframes themeGlowPulse {
+  0%, 100% { transform: scale(1);    opacity: 0.7; }
+  50%       { transform: scale(1.30); opacity: 1;   }
+}
+
+/* ── FOOD LIST PANEL ─────────────────────────────────────────── */
+.food-list-panel {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 56%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 90px 20px 100px 24px;
+  overflow: hidden;
+}
+
+.food-list-eyebrow {
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  color: var(--theme-accent, #C9A84C);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* ── NEW: smooth colour transition */
+  transition: color 0.75s ease;
+}
+
+.food-list-eyebrow::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.food-list { list-style: none; display: flex; flex-direction: column; gap: 0; }
+
+.food-list-item {
+  padding: 10px 0;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.22s ease;
+}
+
+/* ── NEW: left accent bar colour transitions */
+.food-list-item::after {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 0;
+  background: var(--theme-accent, #C9A84C);
+  /* ── NEW: smooth colour + height */
+  transition: height 0.35s ease, background 0.75s ease;
+  border-radius: 1px;
+}
+
+.food-list-item.active::after { height: 60%; }
+
+.food-item-name {
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(20px, 6vw, 32px);
+  font-weight: 300;
+  color: rgba(240, 235, 224, 0.30);
+  transition: color 0.3s ease, transform 0.3s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.food-list-item.active .food-item-name {
+  color: rgba(240, 235, 224, 1.00);
+  transform: translateX(8px);
+}
+
+.food-list-item:hover:not(.active) .food-item-name {
+  color: rgba(240, 235, 224, 0.60);
+  transform: translateX(4px);
+}
+
+/* ── FOOD DETAIL PANEL ───────────────────────────────────────── */
+.food-detail-panel {
+  position: absolute;
+  bottom: 10%;
+  right: 6%;
+  z-index: 10;
+  width: 42%;
+  max-width: 200px;
+  text-align: right;
+  /* Explicit base opacity so GSAP and CSS always agree on the target value.
+     Transitions are intentionally omitted here — all opacity/transform
+     changes are driven by GSAP in category.js to avoid inline-style conflicts. */
+  opacity: 1;
+}
+
+/* .transitioning kept for legacy safety but no longer used for animation */
+.food-detail-panel.transitioning {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.food-detail-name {
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(26px, 8vw, 42px);
+  font-weight: 300;
+  color: rgba(240, 235, 224, 1.00);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+.food-detail-desc {
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: 10px;
+  font-weight: 300;
+  color: rgba(240, 235, 224, 0.60);
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+
+.food-detail-actions { display: flex; justify-content: flex-end; }
+
+/* ── THEME INDICATOR ─────────────────────────────────────────── */
+.theme-indicator {
+  position: absolute;
+  top: 50%;
+  right: 5%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 3px;
+  height: 80px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--theme-accent, #C9A84C), transparent);
+  /* ── NEW: smooth colour update */
+  transition: background 0.75s ease;
+  opacity: 0.5;
+}
+
+/* ── BACK BUTTON ─────────────────────────────────────────────── */
+.back-btn {
+  position: fixed;
+  top: 18px;
+  left: 20px;
+  z-index: 200;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 8, 0.65);
+  border: 1px solid rgba(240, 235, 224, 0.10);
+  border-radius: 50%;
+  cursor: pointer;
+  color: rgba(240, 235, 224, 0.60);
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.22s ease, color 0.22s ease;
+}
+
+.back-btn svg { width: 18px; height: 18px; }
+
+.back-btn:hover {
+  border-color: var(--theme-accent, #C9A84C);
+  color: var(--theme-accent, #C9A84C);
+}
+
+/* ── CATEGORY HEADER ─────────────────────────────────────────── */
+.cat-header-title {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.cat-header-logo { display: flex; align-items: center; gap: 8px; }
+.cat-header-logo svg { width: 26px; color: var(--theme-accent, #C9A84C); transition: color 0.75s ease; }
+
+.cat-header-brand {
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  color: var(--theme-accent, #C9A84C);
+  /* ── NEW */
+  transition: color 0.75s ease;
+}
+
+/* ── PAGE TRANSITION OVERLAY ─────────────────────────────────── */
+.page-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #090909;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.page-transition-overlay.entering {
+  animation: ptEnter 0.4s ease forwards;
+}
+
+.page-transition-overlay.leaving {
+  animation: ptLeave 0.4s ease forwards;
+}
+
+@keyframes ptEnter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ptLeave { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── RTL ─────────────────────────────────────────────────────── */
+[dir="rtl"] .food-list-panel  { left: auto; right: 0; padding: 90px 24px 100px 20px; }
+[dir="rtl"] .food-list-item::after { left: auto; right: -24px; }
+[dir="rtl"] .food-list-item.active .food-item-name  { transform: translateX(-8px); }
+[dir="rtl"] .food-list-item:hover:not(.active) .food-item-name { transform: translateX(-4px); }
+[dir="rtl"] .food-detail-panel { right: auto; left: 6%; text-align: left; }
+[dir="rtl"] .food-detail-actions { justify-content: flex-start; }
+[dir="rtl"] .back-btn { left: auto; right: 20px; }
+[dir="rtl"] .cat-lang-wrap { right: auto; left: 20px; }

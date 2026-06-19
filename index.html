@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#080808"/>
+<title>Princess — Fine Dining</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   RESET & TOKENS
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#080808}
+body{font-family:'Montserrat',sans-serif;-webkit-font-smoothing:antialiased;color:#f0ebe0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;cursor:pointer;font-family:inherit;color:inherit;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+:root{
+  --gold:#C9A84C;--gold-lt:#E5C97A;--gold-dk:#8A6E30;
+  --cream:#F0EBE0;--cream-6:rgba(240,235,224,.06);--cream-12:rgba(240,235,224,.12);--cream-25:rgba(240,235,224,.25);--cream-50:rgba(240,235,224,.50);--cream-75:rgba(240,235,224,.75);
+  --glass:rgba(8,8,8,.72);--glass-border:rgba(201,168,76,.18);
+  --gold-glow:rgba(201,168,76,.30);
+  --f-display:'Cormorant Garamond',Georgia,serif;
+  --f-ui:'Montserrat','Helvetica Neue',sans-serif;
+  --ease-expo:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-smooth:cubic-bezier(.4,0,.2,1);
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loading{
+  position:fixed;inset:0;z-index:9999;background:#080808;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;
+  overflow:hidden;
+}
+.ls-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.ls-orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);top:-150px;right:-150px;animation:orbDrift 8s ease-in-out infinite}
+.ls-orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,.05) 0%,transparent 70%);bottom:-120px;left:-100px;animation:orbDrift 11s ease-in-out infinite reverse}
+@keyframes orbDrift{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+
+.ls-logo-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0;transform:translateY(24px)}
+.ls-crown-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:80px;height:80px}
+.ls-crown-ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--glass-border);animation:ringPulse 2.5s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.15);opacity:.1}}
+.ls-crown{width:54px;height:auto;color:var(--gold);filter:drop-shadow(0 0 18px var(--gold-glow))}
+.ls-brand-name{font-family:var(--f-ui);font-size:20px;font-weight:300;letter-spacing:.6em;color:var(--gold);line-height:1}
+.ls-brand-sub{font-family:var(--f-ui);font-size:8px;font-weight:400;letter-spacing:.5em;color:var(--cream-25);text-transform:uppercase;margin-top:2px}
+
+.ls-progress-wrap{width:180px;opacity:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ls-bar-track{width:100%;height:1px;background:var(--cream-12);position:relative;overflow:visible}
+.ls-bar-fill{position:absolute;left:0;top:0;height:100%;width:0%;background:linear-gradient(90deg,var(--gold-dk),var(--gold));transition:width .08s linear;box-shadow:0 0 12px var(--gold-glow)}
+.ls-bar-dot{position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.ls-label{font-family:var(--f-ui);font-size:9px;font-weight:400;letter-spacing:.3em;color:var(--cream-25);text-transform:uppercase}
+
+/* ============================================================
+   HERO — FULLSCREEN VIDEO
+   ============================================================ */
+#hero{position:fixed;inset:0;z-index:1;overflow:hidden;background:#080808}
+
+/* The actual video */
+#hero-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:.82;
+  transition:opacity 1.2s ease;
+}
+
+/* Multi-layer cinematic scrims */
+.hero-scrim-top{
+  position:absolute;inset:0;z-index:2;
+  background:linear-gradient(
+    180deg,
+    rgba(8,8,8,.75) 0%,
+    rgba(8,8,8,.18) 30%,
+    rgba(8,8,8,.10) 55%,
+    rgba(8,8,8,.55) 80%,
+    rgba(8,8,8,.90) 100%
+  );
+}
+.hero-scrim-left{
+  position:absolute;inset:0;z-index:2;
+  background:linear-gradient(90deg,rgba(8,8,8,.60) 0%,transparent 55%);
+}
+
+/* Animated placeholder — shown when no video loads */
+#hero-placeholder{
+  position:absolute;inset:0;z-index:1;
+  background:radial-gradient(ellipse at 50% 65%, #1e0c00 0%, #080808 65%);
+  opacity:0;transition:opacity .6s ease;
+}
+#hero-placeholder.visible{opacity:1}
+.hp-glow{
+  position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);
+  width:360px;height:360px;
+  background:radial-gradient(circle,rgba(201,120,20,.35) 0%,rgba(201,168,76,.08) 45%,transparent 70%);
+  filter:blur(30px);
+  animation:glowBreath 3s ease-in-out infinite;
+}
+@keyframes glowBreath{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.25);opacity:1}}
+.hp-flame{position:absolute;left:50%;bottom:28%;transform-origin:50% 100%;border-radius:50% 50% 35% 35%}
+.hp-f1{width:18px;height:36px;background:linear-gradient(to top,#FF5500,#FFC300);margin-left:-9px;animation:flameRise 1.8s ease-in-out infinite}
+.hp-f2{width:13px;height:28px;background:linear-gradient(to top,#FF3300,#FF9900);margin-left:-20px;animation:flameRise 2.1s ease-in-out infinite .3s}
+.hp-f3{width:13px;height:28px;background:linear-gradient(to top,#FF4500,#FFAA00);margin-left:8px;animation:flameRise 1.95s ease-in-out infinite .6s}
+.hp-f4{width:9px;height:20px;background:linear-gradient(to top,#FF2200,#FF7700);margin-left:-30px;animation:flameRise 2.3s ease-in-out infinite .15s}
+.hp-f5{width:9px;height:20px;background:linear-gradient(to top,#FF2200,#FF8800);margin-left:22px;animation:flameRise 2.0s ease-in-out infinite .45s}
+@keyframes flameRise{
+  0%  {transform:translateY(0) scaleX(1);opacity:1}
+  50% {transform:translateY(-55px) scaleX(.7);opacity:.75}
+  100%{transform:translateY(-90px) scaleX(.4);opacity:0}
+}
+.hp-ember{position:absolute;border-radius:50%;animation:emberFloat linear infinite}
+.hp-e1{width:3px;height:3px;background:var(--gold);left:48%;bottom:32%;animation-duration:2.2s;animation-delay:0s}
+.hp-e2{width:2px;height:2px;background:#FF9900;left:53%;bottom:30%;animation-duration:1.9s;animation-delay:.4s}
+.hp-e3{width:2px;height:2px;background:var(--gold-lt);left:45%;bottom:28%;animation-duration:2.5s;animation-delay:.8s}
+.hp-e4{width:3px;height:3px;background:#FF6600;left:56%;bottom:33%;animation-duration:2.0s;animation-delay:1.2s}
+.hp-e5{width:2px;height:2px;background:var(--gold);left:42%;bottom:31%;animation-duration:2.3s;animation-delay:.6s}
+@keyframes emberFloat{
+  0%  {transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--ex,15px),calc(var(--ey,-80px)));scale:.3;opacity:0}
+}
+.hp-e1{--ex:12px;--ey:-110px}
+.hp-e2{--ex:-8px;--ey:-95px}
+.hp-e3{--ex:20px;--ey:-120px}
+.hp-e4{--ex:-15px;--ey:-105px}
+.hp-e5{--ex:5px;--ey:-130px}
+
+/* ============================================================
+   HEADER  —  top bar
+   ============================================================ */
+#site-header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:max(env(safe-area-inset-top,16px),16px) 22px 16px;
+  background:linear-gradient(180deg,rgba(8,8,8,.80) 0%,transparent 100%);
+  opacity:0;transform:translateY(-10px);
+}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-crown-svg{width:30px;height:auto;color:var(--gold);filter:drop-shadow(0 0 8px var(--gold-glow))}
+.hdr-brand{font-family:var(--f-ui);font-size:11px;font-weight:500;letter-spacing:.45em;color:var(--gold);line-height:1}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.lang-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 13px;
+  border:1px solid var(--glass-border);border-radius:999px;
+  background:rgba(8,8,8,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--cream-50);
+  transition:border-color .2s ease;
+}
+.lang-btn:hover{border-color:var(--gold)}
+.lang-ar,.lang-en{transition:color .2s ease;cursor:pointer}
+.lang-ar.active,.lang-en.active{color:var(--gold)}
+.lang-sep{color:var(--cream-25);font-size:9px}
+
+/* ============================================================
+   HERO CONTENT  —  floating text
+   ============================================================ */
+#hero-content{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  padding:0 24px max(env(safe-area-inset-bottom,24px),24px);
+  padding-bottom:max(calc(env(safe-area-inset-bottom) + 24px), 24px);
+  opacity:0;
+}
+.hc-eyebrow{
+  display:flex;align-items:center;gap:10px;
+  font-size:8px;font-weight:600;letter-spacing:.45em;color:var(--gold);
+  text-transform:uppercase;margin-bottom:12px;
+}
+.hc-eyebrow-line{display:block;width:28px;height:1px;background:var(--gold);flex-shrink:0}
+.hc-title{
+  font-family:var(--f-display);
+  font-size:clamp(50px,14vw,76px);
+  font-weight:300;line-height:1.02;
+  color:var(--cream);letter-spacing:-.01em;
+  margin-bottom:14px;
+}
+.hc-title em{font-style:italic;font-weight:300;color:var(--gold-lt)}
+.hc-sub{
+  font-size:11px;font-weight:300;letter-spacing:.07em;
+  color:var(--cream-50);line-height:1.85;max-width:300px;
+  margin-bottom:28px;
+}
+
+/* ============================================================
+   MENU FAB  —  central cinematic button
+   ============================================================ */
+#menu-fab{
+  position:fixed;
+  bottom:max(calc(env(safe-area-inset-bottom) + 38px),48px);
+  left:50%;transform:translateX(-50%) translateY(60px);
+  z-index:200;
+  display:flex;align-items:center;gap:12px;
+  padding:16px 36px;
+  background:var(--gold);
+  border-radius:999px;
+  font-family:var(--f-ui);font-size:11px;font-weight:600;letter-spacing:.3em;
+  color:#080808;
+  box-shadow:0 8px 40px rgba(201,168,76,.40),0 2px 10px rgba(0,0,0,.6);
+  opacity:0;
+  transition:box-shadow .25s ease,background .25s ease,transform .25s var(--ease-spring);
+  white-space:nowrap;
+}
+#menu-fab:hover{background:var(--gold-lt);box-shadow:0 12px 50px rgba(201,168,76,.55),0 2px 10px rgba(0,0,0,.6)}
+#menu-fab:active{transform:translateX(-50%) scale(.97)}
+.mfab-bars{display:flex;flex-direction:column;gap:4px}
+.mfab-bar{display:block;width:16px;height:1.5px;background:#080808;border-radius:2px;transition:transform .3s var(--ease-expo),opacity .3s ease}
+.mfab-glow{
+  position:absolute;inset:-2px;border-radius:999px;
+  background:inherit;filter:blur(18px);opacity:.5;z-index:-1;
+  animation:fabGlow 3s ease-in-out infinite;
+}
+@keyframes fabGlow{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:.7;transform:scale(1.06)}}
+/* active bars (menu open) */
+#menu-fab.is-open .mfab-bar:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+#menu-fab.is-open .mfab-bar:nth-child(2){opacity:0;transform:scaleX(0)}
+#menu-fab.is-open .mfab-bar:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+#menu-fab.is-open .mfab-label{opacity:0;transform:translateX(6px)}
+.mfab-label{transition:opacity .2s ease,transform .2s ease}
+
+/* ============================================================
+   MENU OVERLAY
+   ============================================================ */
+#menu-overlay{
+  position:fixed;inset:0;z-index:300;
+  visibility:hidden;pointer-events:none;
+}
+#menu-overlay.is-open{visibility:visible;pointer-events:all}
+
+/* Backdrop — blurs the video behind */
+.mo-backdrop{
+  position:absolute;inset:0;
+  background:rgba(6,6,6,.85);
+  backdrop-filter:blur(22px) saturate(1.3);
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);
+  opacity:0;transition:opacity .45s var(--ease-smooth);
+}
+#menu-overlay.is-open .mo-backdrop{opacity:1}
+
+/* Noise grain texture */
+.mo-grain{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-size:180px;opacity:.4;
+}
+
+/* Inner panel */
+.mo-panel{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;
+  padding:0 22px max(env(safe-area-inset-bottom,24px),24px);
+  padding-top:max(env(safe-area-inset-top,0px),0px);
+  overflow:hidden;
+}
+
+/* Close button */
+.mo-close{
+  position:absolute;top:max(env(safe-area-inset-top,18px),18px);right:22px;
+  width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--cream-6);border:1px solid var(--cream-12);border-radius:50%;
+  color:var(--cream-50);z-index:10;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,transform .3s var(--ease-spring);
+  opacity:0;transform:scale(.8) rotate(-90deg);
+}
+.mo-close svg{width:18px;height:18px}
+.mo-close:hover{background:var(--cream-12);border-color:var(--gold);color:var(--cream)}
+#menu-overlay.is-open .mo-close{opacity:1;transform:scale(1) rotate(0deg);transition-delay:.25s}
+
+/* Header */
+.mo-header{
+  padding-top:max(env(safe-area-inset-top,70px),70px);
+  margin-bottom:28px;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s var(--ease-expo),transform .5s var(--ease-expo);
+}
+#menu-overlay.is-open .mo-header{opacity:1;transform:translateY(0);transition-delay:.1s}
+.mo-eyebrow{
+  display:block;font-size:8px;font-weight:600;letter-spacing:.5em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:8px;
+}
+.mo-title{
+  font-family:var(--f-display);font-size:clamp(38px,10vw,52px);
+  font-weight:300;color:var(--cream);line-height:1.05;
+}
+
+/* Categories grid */
+.mo-grid{
+  flex:1;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  align-content:start;
+  overflow-y:auto;
+  padding-bottom:8px;
+  -webkit-overflow-scrolling:touch;
+}
+/* 3 columns on wider phones */
+@media(min-width:420px){.mo-grid{grid-template-columns:1fr 1fr 1fr}}
+
+.cat-item{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:10px;
+  padding:16px 14px;
+  background:var(--cream-6);
+  border:1px solid transparent;
+  border-radius:12px;
+  cursor:pointer;
+  color:var(--cream-50);
+  font-size:12px;font-weight:400;letter-spacing:.03em;
+  transition:color .22s ease,border-color .22s ease,background .22s ease,transform .22s var(--ease-spring);
+  opacity:0;transform:translateY(14px);
+  text-align:left;
+}
+.cat-item::before{
+  content:'';position:absolute;inset:0;
+  background:var(--cat-accent,var(--gold));
+  opacity:0;transition:opacity .22s ease;
+}
+.cat-item:hover{
+  color:var(--cream);
+  border-color:var(--glass-border);
+  background:var(--cream-12);
+}
+.cat-item:hover::before{opacity:.05}
+.cat-item:active{transform:scale(.97)}
+.cat-icon{font-size:22px;position:relative;z-index:1;flex-shrink:0}
+.cat-name{position:relative;z-index:1;line-height:1.3}
+
+/* ============================================================
+   ORDER FAB
+   ============================================================ */
+#order-fab{
+  position:fixed;
+  top:max(env(safe-area-inset-top,14px),14px);
+  right:88px;
+  z-index:250;
+  display:none;align-items:center;gap:8px;
+  padding:9px 16px;
+  background:var(--glass);border:1px solid var(--glass-border);
+  border-radius:999px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--cream);
+  transition:border-color .2s ease,background .2s ease;
+  animation:ofabIn .4s var(--ease-expo) both;
+}
+@keyframes ofabIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+#order-fab:hover{border-color:var(--gold);background:rgba(201,168,76,.1)}
+#order-fab svg{width:15px;height:15px;flex-shrink:0}
+.ofab-badge{
+  background:var(--gold);color:#080808;
+  font-size:9px;font-weight:700;
+  min-width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 4px;
+}
+
+/* ============================================================
+   ORDER DRAWER
+   ============================================================ */
+#order-drawer{
+  position:fixed;inset:0;z-index:400;
+  visibility:hidden;pointer-events:none;
+}
+#order-drawer.is-open{visibility:visible;pointer-events:all}
+.od-backdrop{
+  position:absolute;inset:0;background:rgba(0,0,0,.60);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .35s ease;
+}
+#order-drawer.is-open .od-backdrop{opacity:1}
+.od-panel{
+  position:absolute;bottom:0;left:0;right:0;
+  background:#0f0f0f;
+  border-top:1px solid var(--glass-border);
+  border-radius:24px 24px 0 0;
+  padding:0 20px max(env(safe-area-inset-bottom,24px),24px);
+  max-height:82dvh;
+  display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .55s var(--ease-expo);
+}
+#order-drawer.is-open .od-panel{transform:translateY(0)}
+.od-handle{
+  width:36px;height:3px;background:var(--cream-25);border-radius:2px;
+  margin:14px auto 18px;flex-shrink:0;
+}
+.od-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;flex-shrink:0;
+}
+.od-title{font-family:var(--f-display);font-size:28px;font-weight:400;color:var(--cream)}
+.od-close-btn{
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  background:var(--cream-6);border:1px solid var(--cream-12);border-radius:50%;
+  color:var(--cream-50);transition:all .2s ease;
+}
+.od-close-btn svg{width:16px;height:16px}
+.od-close-btn:hover{border-color:var(--gold);color:var(--gold)}
+.od-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.od-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:40px 20px;color:var(--cream-25);
+}
+.od-empty svg{width:52px;height:52px;opacity:.4}
+.od-empty p{font-family:var(--f-display);font-size:20px;font-weight:300;color:var(--cream-45)}
+.od-empty span{font-size:11px;letter-spacing:.06em;color:var(--cream-25);text-align:center}
+.od-item-row{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--cream-6);
+  animation:rowIn .3s var(--ease-expo) both;
+}
+@keyframes rowIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.oir-info{flex:1}
+.oir-cat{font-size:8px;font-weight:600;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:3px}
+.oir-name{font-family:var(--f-display);font-size:18px;font-weight:400;color:var(--cream);line-height:1.2}
+.oir-qty{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.qty-btn{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--cream-6);border:1px solid var(--cream-12);
+  color:var(--cream-50);font-size:16px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s ease;
+}
+.qty-btn:hover{border-color:var(--gold);color:var(--gold)}
+.qty-num{font-size:14px;font-weight:500;min-width:20px;text-align:center;color:var(--cream)}
+.oir-remove{
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  color:var(--cream-25);transition:color .2s ease;flex-shrink:0;
+}
+.oir-remove:hover{color:#e05050}
+.oir-remove svg{width:14px;height:14px}
+.od-footer{border-top:1px solid var(--cream-12);padding-top:16px;flex-shrink:0}
+.od-totals{
+  display:flex;justify-content:space-between;
+  font-size:10px;letter-spacing:.1em;color:var(--cream-50);
+  margin-bottom:14px;
+}
+.od-finish-btn{
+  width:100%;padding:16px;
+  background:var(--gold);border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+  color:#080808;
+  box-shadow:0 4px 24px rgba(201,168,76,.35);
+  transition:background .22s ease,box-shadow .22s ease,transform .15s ease;
+}
+.od-finish-btn:hover{background:var(--gold-lt);box-shadow:0 6px 32px rgba(201,168,76,.55)}
+.od-finish-btn:active{transform:scale(.98)}
+
+/* ============================================================
+   ORDER SUMMARY SCREEN
+   ============================================================ */
+#oss{
+  position:fixed;inset:0;z-index:500;
+  display:none;align-items:center;justify-content:center;
+  background:#080808;
+  padding:32px 22px;overflow-y:auto;
+}
+.oss-inner{
+  display:flex;flex-direction:column;align-items:center;
+  gap:24px;width:100%;max-width:380px;
+  animation:ossIn .65s var(--ease-expo) both;
+}
+@keyframes ossIn{from{opacity:0;transform:scale(.93) translateY(20px)}to{opacity:1;transform:none}}
+.oss-bg-radial{
+  position:absolute;inset:0;z-index:0;
+  background:radial-gradient(ellipse at 50% 40%,rgba(201,168,76,.05) 0%,transparent 60%);
+  pointer-events:none;
+}
+.oss-inner>*{position:relative;z-index:1}
+.oss-crown-svg{width:52px;height:auto;color:var(--gold);filter:drop-shadow(0 0 16px var(--gold-glow))}
+.oss-heading{font-family:var(--f-display);font-size:36px;font-weight:300;color:var(--cream);text-align:center;line-height:1.1}
+.oss-num{
+  font-size:12px;font-weight:500;letter-spacing:.22em;color:var(--gold);
+  background:rgba(201,168,76,.08);border:1px solid var(--glass-border);
+  border-radius:999px;padding:8px 22px;
+}
+.oss-divider{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.oss-items-list{width:100%;background:var(--cream-6);border-radius:14px;border:1px solid var(--cream-12);overflow:hidden}
+.oss-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;border-bottom:1px solid var(--cream-6);
+}
+.oss-item:last-child{border-bottom:none}
+.oss-item-name{font-family:var(--f-display);font-size:17px;font-weight:400;color:var(--cream)}
+.oss-item-qty{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.08em}
+.oss-msg-box{
+  width:100%;text-align:center;padding:20px 24px;
+  border:1px solid var(--glass-border);border-radius:14px;
+  background:rgba(201,168,76,.04);
+}
+.oss-msg-box svg{width:28px;height:28px;color:var(--gold);opacity:.7;margin:0 auto 10px}
+.oss-msg{font-size:12px;letter-spacing:.05em;color:var(--cream-50);line-height:1.9}
+.oss-new-btn{
+  padding:14px 40px;
+  background:transparent;border:1px solid var(--gold);border-radius:999px;
+  font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);transition:all .22s ease;
+}
+.oss-new-btn:hover{background:var(--gold);color:#080808}
+
+/* ============================================================
+   AI WIDGET
+   ============================================================ */
+#ai-widget{
+  position:fixed;
+  bottom:max(calc(env(safe-area-inset-bottom) + 30px),38px);
+  right:22px;
+  z-index:600;
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  opacity:0;
+}
+.ai-bubble{
+  position:relative;
+  max-width:248px;width:max-content;
+  background:var(--glass);border:1px solid var(--glass-border);
+  border-radius:18px 18px 4px 18px;
+  padding:14px 40px 14px 16px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 8px 36px rgba(0,0,0,.5);
+  transform-origin:bottom right;
+  animation:bubbleIn .5s var(--ease-spring) both;
+}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.7) translateY(10px)}to{opacity:1;transform:none}}
+.ai-bubble-tail{
+  position:absolute;bottom:-5px;right:20px;
+  width:10px;height:10px;
+  background:var(--glass);border-right:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);
+  transform:rotate(45deg);
+}
+.ai-bubble-text{
+  font-size:12.5px;line-height:1.75;color:var(--cream);
+  direction:rtl;text-align:right;
+}
+.ai-bubble-close{
+  position:absolute;top:8px;right:10px;
+  width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+  background:none;color:var(--cream-25);font-size:18px;line-height:1;
+  transition:color .2s ease;
+}
+.ai-bubble-close:hover{color:var(--cream)}
+
+/* Controls row */
+.ai-controls{display:flex;align-items:center;gap:9px}
+
+.ai-audio-btn{
+  width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+  background:var(--glass);border:1px solid var(--cream-12);border-radius:50%;
+  color:var(--cream-50);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:all .22s ease;
+}
+.ai-audio-btn svg{width:16px;height:16px}
+.ai-audio-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* AI orb */
+.ai-orb-btn{
+  position:relative;
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(145deg,#1a1208,#0d0d0d);
+  border:1px solid var(--glass-border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:var(--gold);
+  box-shadow:0 0 0 1px rgba(201,168,76,.09),0 6px 24px rgba(0,0,0,.55);
+  overflow:hidden;
+  transition:box-shadow .3s ease,transform .25s var(--ease-spring);
+}
+.ai-orb-btn:hover{box-shadow:0 0 0 1px rgba(201,168,76,.25),0 8px 30px rgba(0,0,0,.7);transform:scale(1.06)}
+.ai-orb-btn:active{transform:scale(.95)}
+.aiorb-face{width:22px;height:22px}
+.aiorb-label{font-size:7px;font-weight:600;letter-spacing:.15em;color:var(--gold);line-height:1}
+/* Pulse rings */
+.aiorb-ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(201,168,76,.28);
+  animation:orbRingPulse 3s ease-in-out infinite;
+}
+.aiorb-ring.r2{inset:-10px;animation-delay:1s;animation-duration:3.8s;border-color:rgba(201,168,76,.14)}
+@keyframes orbRingPulse{
+  0%,100%{transform:scale(1);opacity:.6}
+  50%{transform:scale(1.08);opacity:0}
+}
+
+/* ============================================================
+   MEDIA QUERIES  —  larger phones & tablets
+   ============================================================ */
+@media(min-width:480px){
+  .hc-title{font-size:80px}
+  #menu-fab{padding:18px 44px;font-size:12px}
+}
+@media(min-width:768px){
+  .mo-grid{grid-template-columns:repeat(4,1fr)}
+  .hc-title{font-size:clamp(72px,9vw,96px)}
+}
+
+/* ============================================================
+   SCROLL for overlay if categories don't fit
+   ============================================================ */
+.mo-grid::-webkit-scrollbar{width:3px}
+.mo-grid::-webkit-scrollbar-track{background:transparent}
+.mo-grid::-webkit-scrollbar-thumb{background:var(--gold-dk);border-radius:2px}
+
+/* ============================================================
+   LANGUAGE — RTL overrides
+   ============================================================ */
+[dir="rtl"] .hdr-logo{flex-direction:row-reverse}
+[dir="rtl"] .hdr-right{order:-1}
+[dir="rtl"] #hero-content{text-align:right}
+[dir="rtl"] .hc-eyebrow{flex-direction:row-reverse}
+[dir="rtl"] .cat-item{flex-direction:row-reverse;text-align:right}
+[dir="rtl"] .oir-info{text-align:right}
+[dir="rtl"] .od-totals{flex-direction:row-reverse}
+[dir="rtl"] .ai-bubble{border-radius:18px 18px 18px 4px;text-align:right}
+[dir="rtl"] .ai-bubble-tail{right:auto;left:20px;border-right:none;border-left:1px solid var(--glass-border)}
+[dir="rtl"] .ai-controls{flex-direction:row-reverse}
+[dir="rtl"] #ai-widget{right:auto;left:22px;align-items:flex-start}
+
+.oss-actions{
+  display:flex;
+  gap:12px;
+  width:100%;
+}
+
+.oss-actions button{
+  flex:1;
+}
+
+.oss-edit-btn{
+  height:52px;
+  border-radius:14px;
+  border:1px solid rgba(201,168,76,.3);
+  background:transparent;
+  color:var(--gold);
+  cursor:pointer;
+}
+/* موبايل فقط */
+@media (max-width:768px){
+
+.hc-eyebrow{
+  transform: translateY(-16px);
+}
+
+.hc-title{
+  transform: translateY(-24px);
+}
+
+.hc-sub{
+  transform: translateY(-30px);
+}
+
+}
+
+@media (max-width:768px){
+
+#ai-widget{
+  right:-5px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════ LOADING SCREEN ═══ -->
+<div id="loading">
+  <div class="ls-orb ls-orb1"></div>
+  <div class="ls-orb ls-orb2"></div>
+  <div class="ls-logo-wrap" id="ls-logo">
+    <div class="ls-crown-wrap">
+      <div class="ls-crown-ring"></div>
+      <svg class="ls-crown" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+        <path d="M10 70L10 40L35 57L60 12L85 57L110 40L110 70Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="60" cy="12" r="4.5" fill="currentColor"/>
+        <circle cx="10" cy="40" r="3" fill="currentColor"/>
+        <circle cx="110" cy="40" r="3" fill="currentColor"/>
+        <line x1="10" y1="70" x2="110" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="ls-brand-name">PRINCESS</span>
+    <span class="ls-brand-sub">FINE DINING</span>
+  </div>
+  <div class="ls-progress-wrap" id="ls-progress">
+    <div class="ls-bar-track">
+      <div class="ls-bar-fill" id="ls-fill"></div>
+      <div class="ls-bar-dot" id="ls-dot"></div>
+    </div>
+    <span class="ls-label" id="ls-label">Preparing your experience</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ HERO ═════════════ -->
+<div id="hero">
+  <!-- Live video — replace src when ready -->
+  <video id="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+    <source src="aa.mp4" type="video/mp4"/>
+  </video>
+  <div class="hero-scrim-top"></div>
+  <div class="hero-scrim-left"></div>
+
+  <!-- Animated fire placeholder (shows until video loads) -->
+  <div id="hero-placeholder">
+    <div class="hp-glow"></div>
+    <div class="hp-flame hp-f1"></div>
+    <div class="hp-flame hp-f2"></div>
+    <div class="hp-flame hp-f3"></div>
+    <div class="hp-flame hp-f4"></div>
+    <div class="hp-flame hp-f5"></div>
+    <div class="hp-ember hp-e1"></div>
+    <div class="hp-ember hp-e2"></div>
+    <div class="hp-ember hp-e3"></div>
+    <div class="hp-ember hp-e4"></div>
+    <div class="hp-ember hp-e5"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ HEADER ══════════ -->
+<header id="site-header">
+  <div class="hdr-logo">
+    <svg class="hdr-crown-svg" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+      <path d="M10 70L10 40L35 57L60 12L85 57L110 40L110 70Z" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="60" cy="12" r="4.5" fill="currentColor"/>
+      <circle cx="10" cy="40" r="3" fill="currentColor"/>
+      <circle cx="110" cy="40" r="3" fill="currentColor"/>
+      <line x1="10" y1="70" x2="110" y2="70" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="hdr-brand" data-en="PRINCESS" data-ar="برنسيس">PRINCESS</span>
+  </div>
+  <div class="hdr-right">
+    <button class="lang-btn" id="lang-btn" aria-label="Switch language">
+      <span class="lang-ar" id="lang-ar">AR</span>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <span class="lang-en" id="lang-en">EN</span>
+    </button>
+  </div>
+</header>
+
+<!-- ════════════════════════════════ HERO CONTENT ════ -->
+<div id="hero-content" aria-live="polite">
+  <div class="hc-eyebrow">
+    <span class="hc-eyebrow-line" aria-hidden="true"></span>
+    <span data-en="SIGNATURE DISH" data-ar="الطبق المميز">SIGNATURE DISH</span>
+  </div>
+  <h1 class="hc-title">
+    <span data-en="Mixed " data-ar="مشكل ">Mixed </span><em data-en="Grill" data-ar="مشاوي">Grill</em>
+  </h1>
+  <p class="hc-sub" data-en="A feast of premium cuts, charcoal-kissed to perfection." data-ar="تشكيلة فاخرة من أجود القطع على الفحم.">
+    A feast of premium cuts, charcoal-kissed to perfection.
+  </p>
+</div>
+
+<!-- ════════════════════════════════ MENU FAB ════════ -->
+<button id="menu-fab" aria-label="Open menu" aria-expanded="false" aria-controls="menu-overlay">
+  <span class="mfab-bars" aria-hidden="true">
+    <span class="mfab-bar"></span>
+    <span class="mfab-bar"></span>
+    <span class="mfab-bar"></span>
+  </span>
+  <span class="mfab-label" data-en="MENU" data-ar="القائمة">MENU</span>
+  <span class="mfab-glow" aria-hidden="true"></span>
+</button>
+
+<!-- ════════════════════════════════ MENU OVERLAY ════ -->
+<div id="menu-overlay" aria-hidden="true" role="dialog" aria-label="Restaurant menu">
+  <div class="mo-backdrop" id="mo-backdrop"></div>
+  <div class="mo-grain" aria-hidden="true"></div>
+  <div class="mo-panel">
+    <button class="mo-close" id="mo-close" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <div class="mo-header">
+      <span class="mo-eyebrow" data-en="EXPLORE" data-ar="استكشف">EXPLORE</span>
+      <h2 class="mo-title" data-en="Our Menu" data-ar="قائمتنا">Our Menu</h2>
+    </div>
+    <nav class="mo-grid" id="mo-grid" aria-label="Menu categories">
+      <!-- Injected by JS -->
+    </nav>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ ORDER FAB ═══════ -->
+<button id="order-fab" aria-label="View your order" aria-controls="order-drawer" style="display:none">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+    <line x1="3" y1="6" x2="21" y2="6"/>
+    <path d="M16 10a4 4 0 01-8 0"/>
+  </svg>
+  <span data-en="" data-ar="طلبك">Your Order</span>
+  <span class="ofab-badge" id="order-badge" aria-live="polite">0</span>
+</button>
+
+<!-- ════════════════════════════════ ORDER DRAWER ════ -->
+<div id="order-drawer" role="dialog" aria-label="Your order" aria-hidden="true">
+  <div class="od-backdrop" id="od-backdrop"></div>
+  <div class="od-panel">
+    <div class="od-handle" aria-hidden="true"></div>
+    <div class="od-header">
+      <h3 class="od-title" data-en="Your Order" data-ar="طلبك">Your Order</h3>
+      <button class="od-close-btn" id="od-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="od-list" id="od-list">
+      <div class="od-empty" id="od-empty">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" stroke-dasharray="4 3"/>
+          <path d="M24 28h16M24 34h16M24 40h10"/>
+        </svg>
+        <p data-en="Your order is empty" data-ar="طلبك فارغ">Your order is empty</p>
+        <span data-en="Browse our menu to add items" data-ar="تصفح قائمتنا لإضافة أصناف">Browse our menu to add items</span>
+      </div>
+    </div>
+    <div class="od-footer" id="od-footer" style="display:none">
+      <div class="od-totals">
+        <span data-en="Total items" data-ar="إجمالي الأصناف">Total items</span>
+        <span id="od-count" aria-live="polite">0</span>
+      </div>
+      <button class="od-finish-btn" id="od-finish" data-en="Finish Order" data-ar="إنهاء الطلب">Finish Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ ORDER SUMMARY ═══ -->
+<div id="oss" role="dialog" aria-label="Order confirmed" style="display:none">
+  <div class="oss-bg-radial" aria-hidden="true"></div>
+  <div class="oss-inner">
+    <svg class="oss-crown-svg" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+      <path d="M10 70L10 40L35 57L60 12L85 57L110 40L110 70Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="60" cy="12" r="4.5" fill="currentColor"/>
+      <circle cx="10" cy="40" r="3" fill="currentColor"/>
+      <circle cx="110" cy="40" r="3" fill="currentColor"/>
+      <line x1="10" y1="70" x2="110" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h2 class="oss-heading" data-en="Order Confirmed" data-ar="تم تأكيد الطلب">Order Confirmed</h2>
+    <div class="oss-num" id="oss-num">Order #2048</div>
+    <div class="oss-divider" aria-hidden="true"></div>
+    <div class="oss-items-list" id="oss-items"></div>
+    <div class="oss-msg-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      <p class="oss-msg" data-en="Please show this screen to your waiter." data-ar="من فضلك أظهر هذه الشاشة للنادل.">
+        Please show this screen to your waiter.
+      </p>
+    </div>
+    <div class="oss-actions">
+      <button class="oss-edit-btn" id="oss-edit" data-en="Edit Order" data-ar="تعديل الطلب">
+        Edit Order
+      </button>
+    
+      <button class="oss-new-btn" id="oss-new" data-en="New Order" data-ar="طلب جديد">
+        New Order
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ AI WIDGET ═══════ -->
+<div id="ai-widget">
+  <div class="ai-bubble" id="ai-bubble" style="display:none" role="status" aria-live="polite">
+    <div class="ai-bubble-tail" aria-hidden="true"></div>
+    <p class="ai-bubble-text" id="ai-text"></p>
+    <button class="ai-bubble-close" id="ai-close" aria-label="Dismiss">×</button>
+  </div>
+  <div class="ai-controls">
+    <button class="ai-audio-btn" id="audio-btn" aria-label="Toggle audio">
+      <svg class="audio-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/>
+      </svg>
+      <svg class="audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+    <button class="ai-orb-btn" id="ai-btn" aria-label="Princess AI assistant">
+      <div class="aiorb-ring r1" aria-hidden="true"></div>
+      <div class="aiorb-ring r2" aria-hidden="true"></div>
+      <svg class="aiorb-face" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M11 22Q18 13 25 22" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="13.5" cy="16.5" r="1.8" fill="currentColor" opacity=".85"/>
+        <circle cx="22.5" cy="16.5" r="1.8" fill="currentColor" opacity=".85"/>
+      </svg>
+      <span class="aiorb-label" aria-hidden="true">AI</span>
+    </button>
+  </div>
+</div>
+
+<!-- Audio placeholder -->
+<audio id="bg-audio" loop preload="none" aria-hidden="true">
+  <source src="assets/audio/ambient.mp3" type="audio/mpeg"/>
+</audio>
+
+<!-- ════════════════════════════════ GSAP ════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* ============================================================
+   PRINCESS AI MENU — index.js (inline)
+   ============================================================ */
+
+/* ── Helpers ── */
+const $  = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+const lang = () => document.documentElement.getAttribute('data-lang') || 'en';
+
+
+/* ─────────────────────────────────────────────────────────────
+   1. LANGUAGE SYSTEM
+───────────────────────────────────────────────────────────── */
+const LangSys = (() => {
+  let current = localStorage.getItem('princess-lang') || 'en';
+
+  function applyAll(l) {
+    current = l;
+    localStorage.setItem('princess-lang', l);
+    document.documentElement.setAttribute('lang', l);
+    document.documentElement.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+    document.documentElement.setAttribute('data-lang', l);
+    $$('[data-en],[data-ar]').forEach(el => {
+      const t = el.getAttribute('data-' + l);
+      if (t !== null) el.textContent = t;
+    });
+    $('lang-ar').classList.toggle('active', l === 'ar');
+    $('lang-en').classList.toggle('active', l === 'en');
+  }
+
+  function init() {
+    $('lang-btn').addEventListener('click', () => applyAll(current === 'en' ? 'ar' : 'en'));
+    $('lang-ar').addEventListener('click', e => { e.stopPropagation(); applyAll('ar'); });
+    $('lang-en').addEventListener('click', e => { e.stopPropagation(); applyAll('en'); });
+    applyAll(current);
+  }
+
+  return { init, apply: applyAll, get: () => current };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   2. LOADING SCREEN
+───────────────────────────────────────────────────────────── */
+const Loader = (() => {
+  const MSGS_EN = ['Preparing your experience…','Warming the grill…','Almost ready…'];
+  const MSGS_AR = ['نجهز تجربتك…','نسخن الشواية…','جاهزين في لحظة…'];
+  let pct = 0, ticker, msgIdx = 0;
+
+  function run() {
+    const fill  = $('ls-fill');
+    const dot   = $('ls-dot');
+    const label = $('ls-label');
+    const pctEl = null; // no separate pct display
+
+    // Animate logo in
+    gsap.to($('ls-logo'), { opacity:1, y:0, duration:1, ease:'expo.out', delay:.2 });
+    gsap.to($('ls-progress'), { opacity:1, duration:.7, delay:.7 });
+
+    const total = 2600; // ms
+    const step  = 40;
+    const incr  = 100 / (total / step);
+
+    function cycleMsgs() {
+      msgIdx = (msgIdx + 1) % MSGS_EN.length;
+      const msgs = lang() === 'ar' ? MSGS_AR : MSGS_EN;
+      gsap.to(label, { opacity:0, y:-6, duration:.25, onComplete: () => {
+        label.textContent = msgs[msgIdx];
+        gsap.to(label, { opacity:1, y:0, duration:.25 });
+      }});
+    }
+    const msgTimer = setInterval(cycleMsgs, 900);
+
+    ticker = setInterval(() => {
+      pct = Math.min(pct + incr + Math.random() * incr * .4, 100);
+      fill.style.width = pct + '%';
+      if (dot) dot.style.left = pct + '%';
+      if (pct >= 100) {
+        clearInterval(ticker);
+        clearInterval(msgTimer);
+        setTimeout(reveal, 350);
+      }
+    }, step);
+  }
+
+  function reveal() {
+    gsap.to($('loading'), {
+      opacity: 0,
+      duration: .7,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        $('loading').style.display = 'none';
+        SiteReveal.run();
+      }
+    });
+  }
+
+  return { run };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   3. SITE REVEAL
+───────────────────────────────────────────────────────────── */
+const SiteReveal = (() => {
+  function run() {
+    // Unlock scroll for overlay (body still overflow:hidden for hero)
+    const tl = gsap.timeline({ onComplete: () => MenuFab.show() });
+
+    // Header
+    tl.to($('site-header'), { opacity:1, y:0, duration:.8, ease:'expo.out' }, 0)
+
+    // Hero content
+    .to($('hero-content'), { opacity:1, duration:.1 }, .2)
+    .from('.hc-eyebrow', { opacity:0, y:16, duration:.7, ease:'expo.out' }, .3)
+    .from('.hc-title', { opacity:0, y:30, duration:.9, ease:'expo.out' }, .45)
+    .from('.hc-sub', { opacity:0, y:18, duration:.7, ease:'expo.out' }, .65)
+
+    // AI widget
+    .to($('ai-widget'), { opacity:1, duration:.6, ease:'expo.out' }, .5);
+
+    // AI greeting after delay
+    setTimeout(() => AIWidget.greet(), 3800);
+  }
+  return { run };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   4. VIDEO HANDLING
+───────────────────────────────────────────────────────────── */
+(function initVideo() {
+  const vid = $('hero-video');
+  const ph  = $('hero-placeholder');
+
+  // Show placeholder immediately, hide when video plays
+  ph.classList.add('visible');
+
+  function onCanPlay() {
+    gsap.to(ph, { opacity:0, duration:.8, onComplete: () => ph.classList.remove('visible') });
+    vid.play().catch(() => {});
+  }
+
+  vid.addEventListener('canplaythrough', onCanPlay, { once: true });
+  vid.addEventListener('error', () => { /* keep placeholder */ });
+
+  // Attempt play (needed for some browsers)
+  vid.play().then(() => onCanPlay()).catch(() => {});
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   5. MENU FAB
+───────────────────────────────────────────────────────────── */
+const MenuFab = (() => {
+  const fab = $('menu-fab');
+  let shown = false;
+
+  function show() {
+    if (shown) return;
+    shown = true;
+    gsap.to(fab, {
+      opacity: 1,
+      y: 0,
+      duration: .85,
+      ease: 'back.out(1.7)',
+      onStart: () => fab.style.transform = 'translateX(-50%) translateY(60px)'
+    });
+    gsap.to(fab, { opacity:1, duration:.1 }); // ensure visible
+    // Custom animation since translateX(-50%) must persist
+    gsap.fromTo(fab,
+      { opacity:0, y: 60 },
+      { opacity:1, y: 0,  duration:.85, ease:'back.out(1.6)',
+        onUpdate: function() {
+          const p = this.progress();
+          const yVal = 60 * (1 - p);
+          fab.style.transform = `translateX(-50%) translateY(${yVal}px)`;
+        },
+        onComplete: () => {
+          fab.style.transform = 'translateX(-50%) translateY(0)';
+        }
+      }
+    );
+  }
+
+  function toggle() {
+    const open = fab.getAttribute('aria-expanded') === 'true';
+    if (open) MenuOverlay.close(); else MenuOverlay.open();
+  }
+
+  fab.addEventListener('click', toggle);
+
+  return { show };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   6. MENU OVERLAY + CATEGORIES
+───────────────────────────────────────────────────────────── */
+const CATEGORIES = [
+  { id:'soups',        en:'Soups',                  ar:'شوربات',             icon:'🍲', color:'#C9843A', page:'pages/soups.html'        },
+  { id:'salads',       en:'Salads',                 ar:'سلطات',              icon:'🥗', color:'#5A9E4A', page:'pages/salads.html'       },
+  { id:'oriental',     en:'Oriental & Casseroles',  ar:'أطباق شرقية',        icon:'🫕', color:'#B5451A', page:'pages/oriental.html'     },
+  { id:'chicken',      en:'Chicken',                ar:'دجاج',               icon:'🍗', color:'#D4A232', page:'pages/chicken.html'      },
+  { id:'beef',         en:'Beef',                   ar:'لحوم',               icon:'🥩', color:'#8B1A1A', page:'pages/beef.html'         },
+  { id:'seafood',      en:'Seafood',                ar:'مأكولات بحرية',      icon:'🦐', color:'#1A6E8B', page:'pages/seafood.html'      },
+  { id:'sandwiches',   en:'Sandwiches',             ar:'سندويشات',           icon:'🥙', color:'#A07840', page:'pages/sandwiches.html'   },
+  { id:'desserts',     en:'Desserts',               ar:'حلويات',             icon:'🍫', color:'#7B3F00', page:'pages/desserts.html'     },
+  { id:'pizza',        en:'Pizza',                  ar:'بيتزا',              icon:'🍕', color:'#C0392B', page:'pages/pizza.html'        },
+  { id:'feteer',       en:'Feteer',                 ar:'فطير',               icon:'🫓', color:'#C8A44A', page:'pages/feteer.html'       },
+  { id:'fresh-juices', en:'Fresh Juices',           ar:'عصائر طازجة',        icon:'🍊', color:'#E8832A', page:'pages/fresh-juices.html' },
+  { id:'smoothies',    en:'Smoothies',              ar:'سموذي',              icon:'🥤', color:'#8B44A8', page:'pages/smoothies.html'    },
+  { id:'milkshakes',   en:'Milkshakes',             ar:'ميلك شيك',           icon:'🧋', color:'#D46EA0', page:'pages/milkshakes.html'   },
+  { id:'iced-drinks',  en:'Iced Drinks',            ar:'مشروبات مثلجة',      icon:'🧊', color:'#2A8EC8', page:'pages/iced-drinks.html'  },
+  { id:'hot-drinks',   en:'Hot Drinks',             ar:'مشروبات ساخنة',      icon:'☕', color:'#6B3E26', page:'pages/hot-drinks.html'   },
+];
+
+const MenuOverlay = (() => {
+  const overlay  = $('menu-overlay');
+  const fab      = $('menu-fab');
+  const closeBtn = $('mo-close');
+  const grid     = $('mo-grid');
+  let isOpen     = false;
+  let built      = false;
+
+  function buildGrid() {
+    if (built) return;
+    built = true;
+    const l = LangSys.get();
+    CATEGORIES.forEach((cat, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'cat-item';
+      btn.style.setProperty('--cat-accent', cat.color);
+      btn.setAttribute('data-id', cat.id);
+      btn.innerHTML = `<span class="cat-icon" aria-hidden="true">${cat.icon}</span><span class="cat-name" data-en="${cat.en}" data-ar="${cat.ar}">${l === 'ar' ? cat.ar : cat.en}</span>`;
+      btn.addEventListener('click', () => navigate(cat.page));
+      grid.appendChild(btn);
+    });
+  }
+
+  function open() {
+    if (isOpen) return;
+    isOpen = true;
+    buildGrid();
+    LangSys.apply(LangSys.get()); // re-apply lang to newly built items
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    fab.classList.add('is-open');
+    fab.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+
+    // Stagger items in
+    const items = grid.querySelectorAll('.cat-item');
+    gsap.fromTo(items,
+      { opacity:0, y:18 },
+      { opacity:1, y:0, stagger:.04, duration:.55, ease:'expo.out', delay:.15 }
+    );
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    // Fade items out
+    const items = grid.querySelectorAll('.cat-item');
+    gsap.to(items, { opacity:0, y:-10, stagger:.025, duration:.3, ease:'power2.in',
+      onComplete: () => {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        fab.classList.remove('is-open');
+        fab.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  function navigate(url) {
+    close();
+    // Create transition overlay
+    const trans = document.createElement('div');
+    trans.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#080808;pointer-events:none;opacity:0';
+    document.body.appendChild(trans);
+    gsap.to(trans, { opacity:1, duration:.35, ease:'power2.in', onComplete: () => {
+      window.location.href = url;
+    }});
+  }
+
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay || e.target.classList.contains('mo-backdrop')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) close(); });
+
+  return { open, close, navigate };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   7. ORDER SYSTEM
+───────────────────────────────────────────────────────────── */
+const Order = (() => {
+  let items = JSON.parse(localStorage.getItem('princess-order') || '[]');
+
+  const persist = () => localStorage.setItem('princess-order', JSON.stringify(items));
+
+  function updateFab() {
+    const total = items.reduce((s,i) => s + i.qty, 0);
+    const fab   = $('order-fab');
+    $('order-badge').textContent = total;
+    $('od-count').textContent = total;
+    fab.style.display = total > 0 ? 'flex' : 'none';
+    $('od-footer').style.display = total > 0 ? 'block' : 'none';
+    $('od-empty').style.display  = total === 0 ? 'flex' : 'none';
+  }
+
+  function renderList() {
+    const list = $('od-list');
+    list.querySelectorAll('.od-item-row').forEach(r => r.remove());
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'od-item-row';
+      row.dataset.id = item.id;
+      row.innerHTML = `
+        <div class="oir-info">
+          <span class="oir-cat">${item.cat}</span>
+          <span class="oir-name">${item.name}</span>
+        </div>
+        <div class="oir-qty">
+          <button class="qty-btn" data-action="dec">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" data-action="inc">+</button>
+        </div>
+        <button class="oir-remove" aria-label="Remove">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>`;
+      row.querySelector('[data-action="inc"]').addEventListener('click', () => changeQty(item.id, 1));
+      row.querySelector('[data-action="dec"]').addEventListener('click', () => changeQty(item.id, -1));
+      row.querySelector('.oir-remove').addEventListener('click', () => removeItem(item.id));
+      list.insertBefore(row, $('od-empty'));
+    });
+    updateFab();
+  }
+
+  function addItem(name, cat) {
+    const existing = items.find(i => i.name === name && i.cat === cat);
+    if (existing) { existing.qty++; }
+    else { items.push({ id: Date.now().toString(36), name, cat, qty:1 }); }
+    persist();
+    renderList();
+    // flash fab
+    const fab = $('order-fab');
+    gsap.fromTo(fab, { scale:1.2 }, { scale:1, duration:.4, ease:'back.out(2)' });
+  }
+
+  function changeQty(id, delta) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) items = items.filter(i => i.id !== id);
+    persist(); renderList();
+  }
+
+  function removeItem(id) {
+    items = items.filter(i => i.id !== id);
+    persist(); renderList();
+  }
+
+  function openDrawer() {
+    renderList();
+    const drawer = $('order-drawer');
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+    $('od-backdrop').style.opacity = '';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    const drawer = $('order-drawer');
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function finishOrder() {
+    closeDrawer();
+    const num = 2000 + Math.floor(Math.random() * 999);
+    $('oss-num').textContent = (LangSys.get() === 'ar' ? 'طلب #' : 'Order #') + num;
+    const ossItems = $('oss-items');
+    ossItems.innerHTML = items.map(i =>
+      `<div class="oss-item"><span class="oss-item-name">${i.name}</span><span class="oss-item-qty">×${i.qty}</span></div>`
+    ).join('');
+    const oss = $('oss');
+    oss.style.display = 'flex';
+    gsap.from('.oss-inner', { opacity:0, scale:.92, y:24, duration:.65, ease:'expo.out' });
+    // Clear
+    localStorage.setItem('princess-order-snapshot', JSON.stringify(items));
+localStorage.setItem('princess-last-page', window.location.href);
+    items = []; persist(); updateFab();
+  }
+  document.addEventListener('click', (e) => {
+
+if (e.target.id !== 'oss-edit') return;
+
+const snapshot = JSON.parse(
+  localStorage.getItem('princess-order-snapshot') || '[]'
+);
+
+items = snapshot;
+
+persist();
+
+document.getElementById('oss').style.display = 'none';
+
+updateFab();
+
+openDrawer();
+
+});
+  // Wire up
+  $('order-fab').addEventListener('click', openDrawer);
+  $('od-close').addEventListener('click', closeDrawer);
+  $('od-backdrop').addEventListener('click', closeDrawer);
+  $('od-finish').addEventListener('click', finishOrder);
+  $('oss-new').addEventListener('click', () => { $('oss').style.display = 'none'; });
+
+  updateFab();
+  return { addItem };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   8. AI WIDGET
+───────────────────────────────────────────────────────────── */
+const AIWidget = (() => {
+  const bubble  = $('ai-bubble');
+  const textEl  = $('ai-text');
+  const closeEl = $('ai-close');
+  const orbBtn  = $('ai-btn');
+  let hideTimer;
+  let msgIndex  = 0;
+
+  const MESSAGES = {
+    ar: [
+      'أهلاً بيكم في برنسيس ❤️ أنا Princess AI. ممكن أساعدكم تتعرفوا على الأكلات أو تختاروا وجبتكم.',
+      'جربوا المشاوي المشكلة — من أشهر أطباقنا! 🔥',
+      'عندكم أي سؤال عن أي صنف؟ أنا هنا!',
+    ],
+    en: [
+      'Welcome to Princess! 👑 I\'m Princess AI. I\'m here to help you explore our menu and choose your perfect meal.',
+      'Try our Mixed Grill — our most loved signature dish! 🔥',
+      'Have a question about any dish? I\'m right here!',
+    ],
+  };
+
+  function showMsg(text, dir) {
+    textEl.textContent = text;
+    textEl.style.direction  = dir;
+    textEl.style.textAlign  = dir === 'rtl' ? 'right' : 'left';
+    if (bubble.style.display === 'none' || bubble.style.display === '') {
+      bubble.style.display = 'block';
+      gsap.fromTo(bubble,
+        { opacity:0, scale:.7, y:10, transformOrigin:'bottom right' },
+        { opacity:1, scale:1,  y:0,  duration:.5, ease:'back.out(1.6)' }
+      );
+    }
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideBubble, 8000);
+  }
+
+  function hideBubble() {
+    gsap.to(bubble, { opacity:0, scale:.85, y:8, duration:.3, ease:'power2.in',
+      onComplete: () => { bubble.style.display = 'none'; }
+    });
+  }
+
+  function greet() {
+    const l = LangSys.get();
+    showMsg(MESSAGES[l][0], l === 'ar' ? 'rtl' : 'ltr');
+  }
+
+  function nextMsg() {
+    const l   = LangSys.get();
+    const arr = MESSAGES[l];
+    msgIndex  = (msgIndex + 1) % arr.length;
+    showMsg(arr[msgIndex], l === 'ar' ? 'rtl' : 'ltr');
+  }
+
+  closeEl.addEventListener('click', hideBubble);
+  orbBtn.addEventListener('click', () => {
+    if (bubble.style.display !== 'none' && bubble.style.display !== '') {
+      hideBubble();
+    } else {
+      nextMsg();
+    }
+  });
+
+  return { greet };
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   9. AUDIO SYSTEM
+───────────────────────────────────────────────────────────── */
+(function initAudio() {
+  const audio   = $('bg-audio');
+  const btn     = $('audio-btn');
+  const iconOn  = btn.querySelector('.audio-on');
+  const iconOff = btn.querySelector('.audio-off');
+  let muted = localStorage.getItem('princess-muted') !== 'false'; // default muted
+
+  function setMuted(val) {
+    muted = val;
+    localStorage.setItem('princess-muted', val);
+    audio.muted = muted;
+    iconOn.style.display  = muted ? 'none'  : 'block';
+    iconOff.style.display = muted ? 'block' : 'none';
+    if (!muted) audio.play().catch(() => {});
+  }
+
+  btn.addEventListener('click', () => setMuted(!muted));
+  audio.muted = muted;
+  iconOn.style.display  = muted ? 'none'  : 'block';
+  iconOff.style.display = muted ? 'block' : 'none';
+  audio.play().catch(() => {});
+})();
+
+/* ─────────────────────────────────────────────────────────────
+   10. BOOT
+───────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  LangSys.init();
+
+  /* ── Session-once loader guard ───────────────────────────────
+     sessionStorage clears on real tab refresh → loader always shows.
+     Already set means user navigated here from another page → skip.
+  ── */
+  const IDX_KEY = 'princess-index-loaded';
+  if (sessionStorage.getItem(IDX_KEY)) {
+    /* Skip loader — hide loading screen, reveal site immediately */
+    const loadingEl = $('loading');
+    if (loadingEl) loadingEl.style.display = 'none';
+    SiteReveal.run();
+  } else {
+    sessionStorage.setItem(IDX_KEY, '1');
+    Loader.run();
+  }
+});
+</script>
+</body>
+</html>
